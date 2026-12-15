@@ -79,3 +79,11 @@ Every batch starts with its scope and base SHA, and ends with actual verificatio
 - Added complete QWEA0 MIT license, Shayxo Apache 2.0 license, Shayxo NOTICE, combined third-party notices and release notes under playground/.
 - Signing plan: release APK uses Gradle's debug signing on the CI runner. This is an experimental installable build; do not promise an identical signer across fresh workflow runners or seamless in-place upgrades.
 - No release workflow has yet run and no APK is claimed. Next: add the dedicated GitHub Actions workflow, build/test against the exact Shayxo commit, inspect compiler/build logs and publish/verify the APK and checksum.
+
+## 2026-12-15 IST — Playground CI attempt 1 and build-script recovery
+
+- Workflow commit: e743d7ae7a0011f6f5dc1a016f1d2543430f29b2; run 49512016538.
+- Passed: own repo checkout, Java 21 setup, Gradle cache, pinned Shayxo fetch and revision verification, app overlay verification.
+- Failed at Gradle script compilation before app Kotlin source compilation: Shayxo's pinned version catalogue has no `libs.junit` alias (unresolved reference in playground app build.gradle.kts). No APK was generated and no release step ran.
+- Fix: declare JUnit 4.13.2 explicitly in the isolated app build file. API review also found that pinned Shayxo's glassScrollEdge extension expects `ground`, not `background`; corrected that argument.
+- Next: rerun workflow and inspect first Kotlin compiler/test result.

@@ -60,3 +60,8 @@ No verified new APK from this session yet. Do not claim installation, OEM blur s
 - Source implementation is committed: seven QWEA0-inspired scenes (not Home or Control Center), four advanced labs, Shayxo Material 3 showcase, app settings/presets, QWEA0 compatibility/default report and three local copy reports. Backdrop selection uses Photo Picker.
 - Verification status: no Gradle compile/test has run yet. Do not describe the app as build-verified, installed or device-tested. No release APK exists at this checkpoint.
 - Next: commit the dedicated playground-release workflow, monitor CI, inspect build logs, fix errors in small commits, and continue until APK plus SHA256 are published and verified in GitHub Releases.
+
+## CI recovery — 15 December 2026
+
+- First playground workflow run 49512016538 fetched the pinned Shayxo source and overlaid the app successfully, but failed during Kotlin DSL configuration because the pinned Gradle catalogue did not contain libs.junit. The compiler had not yet reached application Kotlin sources; no APK or Release was created.
+- Fix committed: JUnit dependency now uses explicit Maven coordinate; scroll-edge call uses Shayxo's exact ground parameter. Next workflow rerun will be the first Kotlin source compilation.

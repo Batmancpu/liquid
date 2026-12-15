@@ -470,7 +470,7 @@ private fun ListScene(settings: LabSettings) {
             state = state,
             modifier = Modifier.fillMaxSize().glassScrollEdge(
                 state = state,
-                background = if (settings.dark) Color(0xFF10131D) else Color(0xFFF1F3F8),
+                ground = if (settings.dark) Color(0xFF10131D) else Color(0xFFF1F3F8),
                 edges = GlassScrollEdges.Both,
                 inverted = settings.dark
             ),
