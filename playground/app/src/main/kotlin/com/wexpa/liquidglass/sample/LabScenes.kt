@@ -494,6 +494,17 @@ private fun ListScene(settings: LabSettings) {
 private fun AdvancedComponentsScene(settings: LabSettings) {
     var selected by remember { mutableIntStateOf(0) }
     var spacing by remember { mutableFloatStateOf(24f) }
+    var showMaterial3 by remember { mutableStateOf(false) }
+    if (showMaterial3) {
+        Box(Modifier.fillMaxSize()) {
+            MaterialShowcase(onSwitchScreen = { showMaterial3 = false })
+            TextButton(
+                onClick = { showMaterial3 = false },
+                modifier = Modifier.align(Alignment.TopStart).padding(12.dp)
+            ) { Text("Back to advanced labs") }
+        }
+        return
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SceneHeading("Advanced Components", "The pinned Shayxo gallery and public Compose APIs")
         GlassGallery(Modifier.fillMaxWidth().height(650.dp))
@@ -521,6 +532,10 @@ private fun AdvancedComponentsScene(settings: LabSettings) {
         }
         GlassSample("Lens variant", settings, Modifier.fillMaxWidth().height(82.dp), RoundedCornerShape(50)) {
             Text("Lens material · magnification profile", color = Color.White)
+        }
+        SettingsCard("Material 3 components") {
+            Text("Open Shayxo's Material 3 integration showcase: native glass TopAppBar, NavigationBar, chips, segmented buttons, mini-player, menus, dialog and bottom sheet.")
+            Button(onClick = { showMaterial3 = true }) { Text("Open Material 3 in Glass") }
         }
     }
 }

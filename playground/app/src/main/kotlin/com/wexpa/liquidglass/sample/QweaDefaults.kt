@@ -49,9 +49,19 @@ object QweaDefaults {
         "enableAdaptiveTint" to "false",
         "glassTint" to "TRANSPARENT (0x00000000)",
         "accessibilityMode" to "AUTO",
+        "enableDynamicBackground (library default)" to "false",
         "enableDynamicBackground (demo initialisation)" to "true",
+        "useHardwareBlurWhenPossible" to "true",
         "chromaticAberrationMode" to "AUTO (automatic implementation selection)",
-        "aberrationUseBilinearInterpolation" to "implementation default; not overridden by demo initialisation"
+        "aberrationUseBilinearInterpolation" to "true",
+        "collectFrameStats" to "true",
+        "debugApiLevelCap" to "Int.MAX_VALUE (no cap)",
+        "debugUseNativeBackdrop" to "false",
+        "backdropSource" to "null (direct parent)",
+        "primaryShape" to "null (whole view)",
+        "secondaryShape" to "null (no secondary shape)",
+        "shapeBlendSmoothing" to "48 px",
+        "cornerRadiusTopLeft/TopRight/BottomRight/BottomLeft" to "999 px (pill defaults)"
     )
 
     fun report(): String = buildString {
@@ -60,7 +70,7 @@ object QweaDefaults {
         appendLine("Pinned source revision: " + SOURCE_REVISION)
         appendLine("Source paths: liquidglass/src/main/java/com/example/liquidglass/LiquidGlassView.kt")
         appendLine("Demo initialisation: app/src/main/java/com/example/liquidglass/ProfessionalDemoActivity.kt")
-        appendLine("These are QWEA0 View-engine defaults, not Shayxo defaults. Units/ranges remain as declared by QWEA0.")
+        appendLine("These are QWEA0 View-engine constructor defaults, not Shayxo defaults. The main demo activity additionally sets enableDynamicBackground=true. Units/ranges remain as declared by QWEA0.")
         appendLine()
         values.forEach { (name, value) -> appendLine(name + ": " + value) }
         appendLine()
