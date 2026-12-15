@@ -83,3 +83,15 @@ No verified new APK from this session yet. Do not claim installation, OEM blur s
 - Installed package ID: com.batmancpu.liquidglasslab. Signing uses the CI runner's debug signing configuration, not a persistent keystore; updates from fresh CI runners may require reinstall.
 - Device verification: no owner-side installation/visual/performance test on OPPO Reno10 5G is claimed. CI proves build/tests/signature/package/release assets, not device runtime quality.
 - QWEA0 defaults report: source verified against pinned commit. Library constructor defaults are separate from ProfessionalDemoActivity initialisation; the main demo override is enableDynamicBackground=true plus its demo label and glassAppearanceListener. Do not include HeroShowcaseActivity presentation-only values as the normal launch defaults.
+
+## Liquid Glass Lab 1.1.0 — interaction refinement release (15 December 2026)
+
+- Release: https://github.com/Batmancpu/liquid/releases/tag/liquid-glass-playground-v1.1.0
+- APK: https://github.com/Batmancpu/liquid/releases/download/liquid-glass-playground-v1.1.0/LiquidGlassLab-v1.1.0.apk
+- Package: com.batmancpu.liquidglasslab; version 1.1.0; APK size 10,448,834 bytes.
+- SHA256: 36274da82f4129417141d1e3fa2a408790170c1c560d7afc00a1116052ae4954
+- Checksum sidecar: https://github.com/Batmancpu/liquid/releases/download/liquid-glass-playground-v1.1.0/LiquidGlassLab-v1.1.0.apk.sha256
+- CI run 49518390385 succeeded: tests, release build, APK package/version, zip alignment, signature, workflow artifact, release upload, download and sha256sum --check.
+- Interaction refinement: selectable Calm/Rubbery/Jelly/Reduced motion modes; adjustable elasticity; Rubbery/Jelly use Shayxo GlassInteraction.Pullable; dedicated Free-body Playground capsule; list rows are deliberately non-pullable; settings panels use theme-aware Glass.Regular and squircle corners; updated header and Playground instructional copy.
+- The prior OPPO CPH2531 frame-clock sample (59.7 derived FPS / 16.77ms p95) is a 1.0.0 baseline only. No physical-device touch/performance verification of 1.1.0 is claimed.
+- CI debug signing remains temporary; a later CI build may not support in-place update. Back up/export anything needed before uninstall/reinstall.

@@ -70,3 +70,16 @@ Updated 16 November 2026 IST. Entries are **planned** unless checked and evidenc
 
 Release URL: https://github.com/Batmancpu/liquid/releases/tag/liquid-glass-playground-v1.0.0
 APK SHA256: f6f7a6af9d4e299de47660d8572683956334ec3076d9ac161e7ba10b8e780cbc
+
+## 1.1.0 interaction/polish release — 15 December 2026
+
+- [x] Add Calm, Rubbery, Jelly and Reduced motion interaction selections.
+- [x] Add persisted elasticity strength, live system report fields and direct unit tests of pull response configuration.
+- [x] Add dedicated free-body drag test capsule in Playground.
+- [x] Keep list rows non-pullable to protect scroll gesture ownership.
+- [x] Refine app header, Settings glass panels and squircle corners.
+- [x] Build/test, validate package/version/signature, publish APK and SHA256, download assets and verify checksum.
+- [ ] Re-test touch feel, UI and frame pacing physically on OPPO Reno10 5G.
+  
+Release: https://github.com/Batmancpu/liquid/releases/tag/liquid-glass-playground-v1.1.0
+APK SHA256: 36274da82f4129417141d1e3fa2a408790170c1c560d7afc00a1116052ae4954

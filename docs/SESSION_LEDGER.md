@@ -106,3 +106,16 @@ Every batch starts with its scope and base SHA, and ends with actual verificatio
 - Signing note: the release uses the CI runner's debug key. It is temporary and not guaranteed to be identical across fresh runners; a later fresh release may require uninstall/reinstall.
 - Device gate outstanding: APK is not claimed as installed or visually/performance verified on the owner's OPPO Reno10 5G. Owner should test scenes, Photo Picker, settings persistence and reports; CI cannot emulate the OEM runtime.
 - Defaults-report fidelity audit: pinned QWEA0 LiquidGlassView constructor defaults were checked. ProfessionalDemoActivity.createGlassView() for the normal playground initialises enableDynamicBackground=true and sets a demo label plus a glassAppearanceListener; it does not override the lens/blur values in that normal initialisation block. The separate HeroShowcaseActivity overrides are presentation-only and must not be conflated with the standard playground's initial values.
+
+## 2026-12-15 IST — Liquid Glass Lab 1.1.0 interaction refinement: verified release
+
+- Final feature source commit: 9a53d8af9702c46536952991aabff3c7aa4a421a.
+- CI workflow run: https://github.com/Batmancpu/liquid/actions/runs/49518390385 — completed success.
+- Passed: pinned Shayxo fetch, app overlay, app unit tests (including Rubber/Jelly/Reduced Motion parameter checks), release build, package/version validation, ZIP alignment, apksigner verification, workflow artifact upload, Release publication, Release asset download and checksum verification.
+- Release: https://github.com/Batmancpu/liquid/releases/tag/liquid-glass-playground-v1.1.0
+- APK: LiquidGlassLab-v1.1.0.apk; 10,448,834 bytes; package com.batmancpu.liquidglasslab; versionCode 2 / versionName 1.1.0.
+- SHA256: 36274da82f4129417141d1e3fa2a408790170c1c560d7afc00a1116052ae4954
+- Features: Rubbery and Jelly use Shayxo GlassInteraction.Pullable, with persisted strength; free-body test capsule uses GlassPullShape.Free; normal generic surfaces use Adaptive; long list rows are non-pullable; ReducedMotion response disables elastic pull; settings cards/header and corner shape were refined.
+- Test recovery history: removed test relying on Android local JVM org.json stub; corrected test import to com.wexpa.liquidglass.GlassPullShape. Final unit tests passed.
+- Signing caveat: runner debug certificate is temporary; future CI release may require uninstall/reinstall if signer differs and app-private settings/data may be lost.
+- Device verification: no physical OPPO CPH2531 run of 1.1.0 is claimed. Previous 1.0.0 report was a baseline only; owner should check actual tactile response and frame pacing on device.
