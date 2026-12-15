@@ -537,7 +537,7 @@ private fun SettingsScreen(settings: LabSettings, onSettings: (LabSettings) -> U
 }
 
 @Composable
-private fun SettingsCard(title: String, content: @Composable () -> Unit) {
+fun SettingsCard(title: String, content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .glassEffect(Glass(GlassStyle.Regular), RoundedCornerShape(24.dp))
@@ -623,7 +623,7 @@ private fun liveSystemReport(
     val appVersion = "1.0.0"
     return buildString {
         appendLine("LIQUID GLASS LAB — LIVE SYSTEM REPORT")
-        appendLine("Generated: " + java.time.Instant.now().toString())
+        appendLine("Generated epoch millis: " + System.currentTimeMillis())
         appendLine()
         appendLine("APPLICATION")
         appendLine("Package: " + context.packageName)
