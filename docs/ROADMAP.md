@@ -31,3 +31,18 @@ Updated 16 November 2026 IST. Entries are **planned** unless checked and evidenc
 - [ ] Benchmark QWEA0 native optics against lightweight shaders. Keep any external library licenses and avoid incompatible GPL source.
 - [ ] Tune touch affordance, suggestion strip, bottom row, switcher and accessibility to Apple-inspired proportions.
 - [ ] Decide production naming/package/signing separately. No production merge into brrrBoard without an explicit user decision.
+
+## Phase 4 — standalone Liquid Glass Playground (approved 15 December 2026)
+
+- [x] Audit current QWEA0 and Shayxo main revisions and pin exact upstream commits.
+- [x] Confirm repository boundary: preserve the existing keyboard and create a separate app under playground/.
+- [x] Define seven retained QWEA0 scenes; exclude Home and Control Center.
+- [x] Define four advanced labs and QWEA0-to-Shayxo setting compatibility rules.
+- [ ] Create the Compose app overlay, manifest, independent application ID and release build configuration.
+- [ ] Implement seven QWEA0-inspired scenes using Shayxo as the sole glass renderer.
+- [ ] Implement Advanced Components/Engine Gallery, Motion & Tab Bar, Accessibility & Fallback, and Performance labs.
+- [ ] Implement live settings, separate QWEA0 defaults, presets, persistence and reset/restore.
+- [ ] Implement three local-only one-tap reports and verify their fields against source/runtime.
+- [ ] Add pinned-upstream build workflow, unit/UI checks, APK/signature/package validation and SHA256.
+- [ ] Publish APK and checksum in GitHub Releases; verify both download assets. This is the completion gate.
+- Explicit exclusions: do not add QWEA0 Home or Control Center; do not alter the existing IME or brrrBoard; do not claim real-device performance until the owner tests the APK on the OPPO Reno10 5G.

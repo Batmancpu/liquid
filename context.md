@@ -37,3 +37,17 @@ Deliver a first working, installable Android **Liquid Glass IME** from `Batmancp
 ## Release state
 
 No verified new APK from this session yet. Do not claim installation, OEM blur support, optical performance or battery performance without evidence.
+
+## 2026-12-15 — New isolated Liquid Glass Playground
+
+- Owner approved a standalone playground with all agreed QWEA0 demonstrations except Home and Control Center, Shayxo advanced components, motion, accessibility/fallback and performance labs, full settings/presets, three one-tap reports, and a signed APK plus SHA256 in GitHub Releases.
+- Repository boundary: Batmancpu/liquid, branch main. Preserve the existing native IME and React project. New app source and release workflow live under playground/.
+- Pinned upstreams: QWEA0/Liquid-Glass-Android at 09006632f03cd07eb5341a27b16175eee0fcd1ab (main, 8 December 2026); shayann07/liquidglass at 9effb52bcb9d36e8048666b935f9d4ac46b99b47 (main, 18 November 2026). Use exact commits, not moving branch heads.
+- Architecture: separate Compose Android application assembled against the pinned Shayxo source checkout in CI. CI overlays only committed playground/app/ sources and app configuration into Shayxo's sample module. This avoids changing the existing android/ IME build toolchain. New package ID: com.batmancpu.liquidglasslab.
+- Retained QWEA0 scenes: Playground, Text, Backdrop, Overlays, Merge, Widgets and List. Home and Control Center are excluded.
+- Advanced labs: Shayxo Engine Gallery/advanced components, Motion & Tab Bar, Accessibility & Fallback, and Performance. Include a QWEA0-to-Shayxo compatibility map.
+- Keep three separate configurations: QWEA0 library defaults, QWEA0 demo initialisation, and current Shayxo runtime settings. Provide Copy QWEA0 Defaults, Copy Live System Report and Copy Complete Report. Runtime reports use a strict field allowlist; no device identifiers, installed-app inventory, screenshots, typed content or network telemetry.
+- Compatibility boundary: QWEA0 View/AGSL/classic CPU settings do not all have direct Shayxo Compose equivalents. Classify every setting as native, mapped, approximate or unsupported; never show a non-functional control as live.
+- Release gate: build/test the new app from pinned Shayxo; verify APK package ID, version, metadata and signature; generate SHA256; publish APK and checksum in GitHub Releases; fetch the release and verify both assets. Temporary CI debug signing is not a stable key across independent runners, so do not promise in-place upgrade compatibility.
+- Current status: source audit and plan complete; implementation and release workflow not yet committed at this checkpoint. No APK is claimed.
+- Next: implement the isolated app sources in small commits, add release automation, and resolve CI errors until release assets are verified.
