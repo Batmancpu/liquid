@@ -62,6 +62,9 @@ import androidx.compose.foundation.lazy.items
 import com.wexpa.liquidglass.Glass
 import com.wexpa.liquidglass.GlassStyle
 import com.wexpa.liquidglass.GlassProfile
+import com.wexpa.liquidglass.GlassInteraction
+import com.wexpa.liquidglass.GlassPullShape
+import com.wexpa.liquidglass.GlassSquircleShape
 import com.wexpa.liquidglass.GlassSquircleShape
 import com.wexpa.liquidglass.GlassTabBar
 import com.wexpa.liquidglass.LiquidGlassSupport
@@ -131,7 +134,9 @@ data class LabSettings(
     val legibility: Float = 0.6f,
     val mirror: Float = 0f,
     val heldLens: Float = 0f,
-    val heldMagnification: Float = 0f
+    val heldMagnification: Float = 0f,
+    val interactionMode: String = "Rubbery",
+    val elasticity: Float = 0.75f
 ) {
     fun glassStyle(): GlassStyle {
         val base = when (material) {
@@ -182,13 +187,44 @@ data class LabSettings(
         )
     }
 
-    fun glass(): Glass {
+    fun interactionResponse(freeBody: Boolean = false): GlassInteraction {
+        val strength = elasticity.coerceIn(0f, 1f)
+        val pullShape = if (freeBody) GlassPullShape.Free else GlassPullShape.Adaptive
+        return when (interactionMode) {
+            "Calm" -> GlassInteraction.Calm
+            "Reduced motion" -> GlassInteraction.ReducedMotion
+            "Jelly" -> GlassInteraction.Pullable.copy(
+                pressScale = 1.20f,
+                pressGrowth = (5f + 2f * strength).dp,
+                pressLift = 0.15f + 0.05f * strength,
+                pullFollow = 0.20f,
+                pullElongation = 0.09f + 0.034f * strength,
+                pullWidthRatio = 1.0f,
+                pullLimit = 0.5f,
+                pullShape = pullShape
+            )
+            else -> GlassInteraction.Pullable.copy(
+                pressScale = 1.10f + 0.05f * strength,
+                pressGrowth = (3f + 2f * strength).dp,
+                pressLift = 0.10f + 0.08f * strength,
+                pullFollow = 0.20f,
+                pullElongation = 0.06f + 0.05f * strength,
+                pullWidthRatio = 1.0f,
+                pullLimit = 0.5f,
+                pullShape = pullShape
+            )
+        }
+    }
+
+    fun glass(freeBody: Boolean = false, interactionEnabled: Boolean = true): Glass {
         val selected = when (material) {
             "Identity" -> Glass.Identity
             "Lens" -> Glass.Lens(1.4f)
             else -> Glass(glassStyle())
         }
-        return if (interactive && material != "Identity") selected.interactive() else selected
+        return if (interactive && interactionEnabled && material != "Identity") {
+            selected.interactive(response = interactionResponse(freeBody))
+        } else selected
     }
 
     fun encode(): String = JSONObject()
@@ -225,6 +261,8 @@ data class LabSettings(
         .put("mirror", mirror.toDouble())
         .put("heldLens", heldLens.toDouble())
         .put("heldMagnification", heldMagnification.toDouble())
+        .put("interactionMode", interactionMode)
+        .put("elasticity", elasticity.toDouble())
         .toString()
 
     companion object {
@@ -270,7 +308,9 @@ data class LabSettings(
                 legibility = j.optDouble("legibility", 0.6).toFloat(),
                 mirror = j.optDouble("mirror", 0.0).toFloat(),
                 heldLens = j.optDouble("heldLens", 0.0).toFloat(),
-                heldMagnification = j.optDouble("heldMagnification", 0.0).toFloat()
+                heldMagnification = j.optDouble("heldMagnification", 0.0).toFloat(),
+                interactionMode = j.optString("interactionMode", "Rubbery"),
+                elasticity = j.optDouble("elasticity", 0.75).toFloat()
             )
         }
 
@@ -396,11 +436,11 @@ private fun Header(section: Int, settings: LabSettings, onReset: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(Modifier.weight(1f)) {
-            Text("LIQUID GLASS LAB", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Liquid Glass Studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 when (section) {
-                    0 -> "QWEA0 scenes · Shayxo rendering engine"
-                    1 -> "Live controls · saved presets"
+                    0 -> "Optical playground · Shayxo rendering engine"
+                    1 -> "Material, optics and touch response"
                     else -> "Defaults · device diagnostics · export"
                 },
                 style = MaterialTheme.typography.labelSmall,
@@ -464,6 +504,27 @@ private fun SettingsScreen(settings: LabSettings, onSettings: (LabSettings) -> U
                 }
                 SettingToggle("Dark appearance", settings.dark) { onSettings(settings.copy(dark = it)) }
                 SettingToggle("Interactive glass response", settings.interactive) { onSettings(settings.copy(interactive = it)) }
+            }
+        }
+        item {
+            SettingsCard("Touch and elasticity") {
+                Text("Interaction feel")
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Calm", "Rubbery", "Jelly", "Reduced motion").forEach { mode ->
+                        FilterChip(
+                            selected = settings.interactionMode == mode,
+                            onClick = { onSettings(settings.copy(interactionMode = mode)) },
+                            label = { Text(mode) }
+                        )
+                    }
+                }
+                SettingSlider("Elasticity strength", settings.elasticity, 0f..1f, "") {
+                    onSettings(settings.copy(elasticity = it))
+                }
+                Text(
+                    "Rubbery uses resisted pull and spring return. Jelly increases press growth and stretch. The free-body test in Playground is the strongest demonstration; list rows remain non-pullable to protect scrolling.",
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
         item {
@@ -767,6 +828,8 @@ private fun liveSystemReport(
         appendLine("Material: " + settings.material)
         appendLine("Dark appearance: " + settings.dark)
         appendLine("Interactive: " + settings.interactive)
+        appendLine("Interaction mode: " + settings.interactionMode)
+        appendLine("Elasticity strength: " + settings.elasticity)
         appendLine("Refraction depth: " + settings.refractionDepth + " dp")
         appendLine("Optical profile: " + settings.opticalProfile)
         appendLine("Refraction band: " + settings.refractionBand + " dp")

@@ -72,7 +72,6 @@ import com.wexpa.liquidglass.GlassInteraction
 import com.wexpa.liquidglass.GlassScrollEdges
 import com.wexpa.liquidglass.GlassStyle
 import com.wexpa.liquidglass.GlassTabBar
-import com.wexpa.liquidglass.GlassSquircleShape
 import com.wexpa.liquidglass.LiquidGlassTheme
 import com.wexpa.liquidglass.glassEffect
 import com.wexpa.liquidglass.glassEffectID
