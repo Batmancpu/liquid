@@ -61,6 +61,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.wexpa.liquidglass.Glass
 import com.wexpa.liquidglass.GlassStyle
+import com.wexpa.liquidglass.GlassProfile
 import com.wexpa.liquidglass.GlassTabBar
 import com.wexpa.liquidglass.LiquidGlassSupport
 import com.wexpa.liquidglass.LiquidGlassTheme
@@ -115,7 +116,21 @@ data class LabSettings(
     val bevelPower: Float = 2f,
     val renderScale: Float = 1f,
     val reduceTransparency: Float = 0f,
-    val increaseContrast: Float = 0f
+    val increaseContrast: Float = 0f,
+    val opticalProfile: String = "Measured",
+    val indexOfRefraction: Float = 1.5f,
+    val fineShare: Float = 0.34f,
+    val bevel: Float = 1.5f,
+    val fresnel: Float = 0.10f,
+    val edgeLight: Float = 1f,
+    val counterLight: Float = 0.35f,
+    val contactShadow: Float = 1f,
+    val innerShadow: Float = 0.07f,
+    val tintLift: Float = 0f,
+    val legibility: Float = 0.6f,
+    val mirror: Float = 0f,
+    val heldLens: Float = 0f,
+    val heldMagnification: Float = 0f
 ) {
     fun glassStyle(): GlassStyle {
         val base = when (material) {
@@ -133,6 +148,12 @@ data class LabSettings(
             else -> Color(0xFF5797FF)
         }
         return base.copy(
+            profile = when (opticalProfile) {
+                "Legacy" -> GlassProfile.Legacy
+                "Held" -> GlassProfile.Held
+                "Lens profile" -> GlassProfile.Lens
+                else -> GlassProfile.Measured
+            },
             refractionDepth = refractionDepth.dp,
             refractionBand = refractionBand.dp,
             blurRadius = blurRadius.dp,
@@ -143,7 +164,20 @@ data class LabSettings(
             tintAbsorption = tintAbsorption,
             rimSoftness = rimSoftness.dp,
             cornerPower = cornerPower,
-            bevelPower = bevelPower
+            bevelPower = bevelPower,
+            indexOfRefraction = indexOfRefraction,
+            fineShare = fineShare,
+            bevel = bevel.dp,
+            fresnel = fresnel,
+            edgeLight = edgeLight,
+            counterLight = counterLight,
+            contactShadow = contactShadow,
+            innerShadow = innerShadow,
+            tintLift = tintLift,
+            legibility = legibility,
+            mirror = mirror,
+            heldLens = heldLens,
+            heldMagnification = heldMagnification
         )
     }
 
@@ -176,6 +210,20 @@ data class LabSettings(
         .put("renderScale", renderScale.toDouble())
         .put("reduceTransparency", reduceTransparency.toDouble())
         .put("increaseContrast", increaseContrast.toDouble())
+        .put("opticalProfile", opticalProfile)
+        .put("indexOfRefraction", indexOfRefraction.toDouble())
+        .put("fineShare", fineShare.toDouble())
+        .put("bevel", bevel.toDouble())
+        .put("fresnel", fresnel.toDouble())
+        .put("edgeLight", edgeLight.toDouble())
+        .put("counterLight", counterLight.toDouble())
+        .put("contactShadow", contactShadow.toDouble())
+        .put("innerShadow", innerShadow.toDouble())
+        .put("tintLift", tintLift.toDouble())
+        .put("legibility", legibility.toDouble())
+        .put("mirror", mirror.toDouble())
+        .put("heldLens", heldLens.toDouble())
+        .put("heldMagnification", heldMagnification.toDouble())
         .toString()
 
     companion object {
@@ -207,7 +255,21 @@ data class LabSettings(
                 bevelPower = j.optDouble("bevelPower", 2.0).toFloat(),
                 renderScale = j.optDouble("renderScale", 1.0).toFloat(),
                 reduceTransparency = j.optDouble("reduceTransparency", 0.0).toFloat(),
-                increaseContrast = j.optDouble("increaseContrast", 0.0).toFloat()
+                increaseContrast = j.optDouble("increaseContrast", 0.0).toFloat(),
+                opticalProfile = j.optString("opticalProfile", "Measured"),
+                indexOfRefraction = j.optDouble("indexOfRefraction", 1.5).toFloat(),
+                fineShare = j.optDouble("fineShare", 0.34).toFloat(),
+                bevel = j.optDouble("bevel", 1.5).toFloat(),
+                fresnel = j.optDouble("fresnel", 0.10).toFloat(),
+                edgeLight = j.optDouble("edgeLight", 1.0).toFloat(),
+                counterLight = j.optDouble("counterLight", 0.35).toFloat(),
+                contactShadow = j.optDouble("contactShadow", 1.0).toFloat(),
+                innerShadow = j.optDouble("innerShadow", 0.07).toFloat(),
+                tintLift = j.optDouble("tintLift", 0.0).toFloat(),
+                legibility = j.optDouble("legibility", 0.6).toFloat(),
+                mirror = j.optDouble("mirror", 0.0).toFloat(),
+                heldLens = j.optDouble("heldLens", 0.0).toFloat(),
+                heldMagnification = j.optDouble("heldMagnification", 0.0).toFloat()
             )
         }
 
@@ -429,6 +491,59 @@ private fun SettingsScreen(settings: LabSettings, onSettings: (LabSettings) -> U
             }
         }
         item {
+            SettingsCard("Advanced optical model") {
+                Text("Optical profile")
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Measured", "Legacy", "Held", "Lens profile").forEach { profile ->
+                        FilterChip(
+                            selected = settings.opticalProfile == profile,
+                            onClick = { onSettings(settings.copy(opticalProfile = profile)) },
+                            label = { Text(profile) }
+                        )
+                    }
+                }
+                SettingSlider("Index of refraction", settings.indexOfRefraction, 1f..2.2f, "") {
+                    onSettings(settings.copy(indexOfRefraction = it))
+                }
+                SettingSlider("Fine detail share", settings.fineShare, 0f..1f, "") {
+                    onSettings(settings.copy(fineShare = it))
+                }
+                SettingSlider("Bevel width", settings.bevel, 0f..8f, " dp") {
+                    onSettings(settings.copy(bevel = it))
+                }
+                SettingSlider("Fresnel response", settings.fresnel, 0f..1f, "") {
+                    onSettings(settings.copy(fresnel = it))
+                }
+                SettingSlider("Edge light", settings.edgeLight, 0f..2f, "") {
+                    onSettings(settings.copy(edgeLight = it))
+                }
+                SettingSlider("Counter light", settings.counterLight, 0f..2f, "") {
+                    onSettings(settings.copy(counterLight = it))
+                }
+                SettingSlider("Contact shadow", settings.contactShadow, 0f..2f, "") {
+                    onSettings(settings.copy(contactShadow = it))
+                }
+                SettingSlider("Inner shadow", settings.innerShadow, 0f..1f, "") {
+                    onSettings(settings.copy(innerShadow = it))
+                }
+                SettingSlider("Tint lift", settings.tintLift, -0.2f..0.3f, "") {
+                    onSettings(settings.copy(tintLift = it))
+                }
+                SettingSlider("Legibility", settings.legibility, 0f..1f, "") {
+                    onSettings(settings.copy(legibility = it))
+                }
+                SettingSlider("Mirror response", settings.mirror, 0f..1f, "") {
+                    onSettings(settings.copy(mirror = it))
+                }
+                SettingSlider("Held lens formation", settings.heldLens, 0f..1f, "") {
+                    onSettings(settings.copy(heldLens = it))
+                }
+                SettingSlider("Held magnification", settings.heldMagnification, 0f..0.5f, "") {
+                    onSettings(settings.copy(heldMagnification = it))
+                }
+            }
+        }
+        item {
             SettingsCard("Colour and lighting") {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Blue", "Violet", "Rose", "Green", "Amber").forEach { tint ->
@@ -620,7 +735,7 @@ private fun liveSystemReport(
     val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
     val sensors = (context.getSystemService(Context.SENSOR_SERVICE) as SensorManager)
         .getSensorList(Sensor.TYPE_ALL).map { it.stringType }.distinct().sorted()
-    val appVersion = "1.0.0"
+    val appVersion = LabBuildInfo.APP_VERSION
     return buildString {
         appendLine("LIQUID GLASS LAB — LIVE SYSTEM REPORT")
         appendLine("Generated epoch millis: " + System.currentTimeMillis())
@@ -652,11 +767,25 @@ private fun liveSystemReport(
         appendLine("Dark appearance: " + settings.dark)
         appendLine("Interactive: " + settings.interactive)
         appendLine("Refraction depth: " + settings.refractionDepth + " dp")
+        appendLine("Optical profile: " + settings.opticalProfile)
         appendLine("Refraction band: " + settings.refractionBand + " dp")
+        appendLine("Index of refraction: " + settings.indexOfRefraction)
+        appendLine("Fine detail share: " + settings.fineShare)
+        appendLine("Bevel: " + settings.bevel + " dp")
         appendLine("Fine blur: " + settings.blurRadius + " dp")
         appendLine("Wide kernel: " + settings.wideKernel + " dp")
         appendLine("Dispersion: " + settings.dispersion)
         appendLine("Specular: " + settings.specular)
+        appendLine("Fresnel: " + settings.fresnel)
+        appendLine("Edge light: " + settings.edgeLight)
+        appendLine("Counter light: " + settings.counterLight)
+        appendLine("Contact shadow: " + settings.contactShadow)
+        appendLine("Inner shadow: " + settings.innerShadow)
+        appendLine("Tint lift: " + settings.tintLift)
+        appendLine("Legibility: " + settings.legibility)
+        appendLine("Mirror response: " + settings.mirror)
+        appendLine("Held lens formation: " + settings.heldLens)
+        appendLine("Held magnification: " + settings.heldMagnification)
         appendLine("Tint: " + settings.tintPreset + " / " + settings.tintAmount)
         appendLine("Tint absorption: " + settings.tintAbsorption)
         appendLine("Rim softness: " + settings.rimSoftness + " dp")
