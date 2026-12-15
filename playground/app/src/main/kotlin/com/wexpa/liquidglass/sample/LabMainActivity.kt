@@ -65,7 +65,6 @@ import com.wexpa.liquidglass.GlassProfile
 import com.wexpa.liquidglass.GlassInteraction
 import com.wexpa.liquidglass.GlassPullShape
 import com.wexpa.liquidglass.GlassSquircleShape
-import com.wexpa.liquidglass.GlassSquircleShape
 import com.wexpa.liquidglass.GlassTabBar
 import com.wexpa.liquidglass.LiquidGlassSupport
 import com.wexpa.liquidglass.LiquidGlassTheme
