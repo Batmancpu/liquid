@@ -4,7 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
-import com.wexpa.liquid.GlassPullShape
+import com.wexpa.liquidglass.GlassPullShape
 
 class QweaDefaultsTest {
     @Test
