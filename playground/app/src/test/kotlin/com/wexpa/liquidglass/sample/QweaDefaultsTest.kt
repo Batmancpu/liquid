@@ -4,6 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import com.wexpa.liquid.GlassPullShape
 
 class QweaDefaultsTest {
     @Test
@@ -17,13 +18,20 @@ class QweaDefaultsTest {
     }
 
     @Test
-    fun interactionModeAndElasticitySurviveSettingsRoundTrip() {
-        val original = LabSettings(interactionMode = "Jelly", elasticity = 0.63f)
-        val restored = LabSettings.decode(original.encode())
-        assertEquals("Jelly", restored.interactionMode)
-        assertEquals(0.63f, restored.elasticity, 0.0001f)
-        assertTrue(restored.interactionResponse().pull)
-        assertFalse(LabSettings(interactionMode = "Reduced motion").interactionResponse().pull)
+    fun rubberyAndJellyModesUsePullableMaterialDeformation() {
+        val rubber = LabSettings(interactionMode = "Rubbery", elasticity = 0.63f).interactionResponse()
+        assertTrue(rubber.pull)
+        assertEquals(GlassPullShape.Adaptive, rubber.pullShape)
+        assertEquals(1.10f + 0.05f * 0.63f, rubber.pressScale, 0.0001f)
+        assertEquals(0.06f + 0.05f * 0.63f, rubber.pullElongation, 0.0001f)
+
+        val jelly = LabSettings(interactionMode = "Jelly").interactionResponse(freeBody = true)
+        assertTrue(jelly.pull)
+        assertEquals(GlassPullShape.Free, jelly.pullShape)
+        assertTrue(jelly.pressScale > rubber.pressScale)
+
+        val reduced = LabSettings(interactionMode = "Reduced motion").interactionResponse()
+        assertFalse(reduced.pull)
     }
 
     @Test
