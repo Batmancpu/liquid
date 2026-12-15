@@ -1,7 +1,11 @@
 package com.wexpa.liquidglass.sample
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -46,10 +50,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,6 +78,8 @@ import com.wexpa.liquidglass.glassEffectID
 import com.wexpa.liquidglass.glassScrollEdge
 import com.wexpa.liquidglass.rememberGlassNamespace
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
@@ -126,7 +137,7 @@ private fun SceneHeading(title: String, subtitle: String) {
 }
 
 @Composable
-private fun TestBackdrop(modifier: Modifier = Modifier, variant: Int = 0) {
+private fun TestBackdrop(modifier: Modifier = Modifier, variant: Int = 0, phase: Float = 0f) {
     val palette = when (variant % 5) {
         1 -> listOf(Color(0xFF15284D), Color(0xFF2F8CDB), Color(0xFF56C4AA), Color(0xFF17233F))
         2 -> listOf(Color(0xFF3D173D), Color(0xFFD64E78), Color(0xFFFFB56A), Color(0xFF452552))
@@ -134,7 +145,7 @@ private fun TestBackdrop(modifier: Modifier = Modifier, variant: Int = 0) {
         4 -> listOf(Color(0xFF101010), Color(0xFFF2C744), Color(0xFF101010), Color(0xFFE34C55))
         else -> listOf(Color(0xFF1B2A6B), Color(0xFFB3245F), Color(0xFFE86A2C), Color(0xFF128A6B))
     }
-    Box(modifier.background(Brush.linearGradient(palette))) {
+    Box(modifier.graphicsLayer { rotationZ = phase * 7f }.background(Brush.linearGradient(palette))) {
         Canvas(Modifier.fillMaxSize()) {
             val step = size.height / 14f
             for (i in 0..14) {
@@ -265,8 +276,34 @@ private fun TextScene(settings: LabSettings) {
 
 @Composable
 private fun BackdropScene(settings: LabSettings) {
+    val context = LocalContext.current
     var backdrop by remember { mutableIntStateOf(0) }
     var moving by remember { mutableStateOf(false) }
+    var phase by remember { mutableFloatStateOf(0f) }
+    var imageUri by remember { mutableStateOf<Uri?>(null) }
+    var importedImage by remember { mutableStateOf<ImageBitmap?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { imageUri = it }
+
+    LaunchedEffect(moving) {
+        while (moving) {
+            phase = (phase + 0.035f) % 1f
+            delay(48)
+        }
+    }
+    LaunchedEffect(imageUri) {
+        val uri = imageUri
+        importedImage = if (uri == null) null else withContext(Dispatchers.IO) {
+            runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                val longest = maxOf(bounds.outWidth, bounds.outHeight).coerceAtLeast(1)
+                val sample = (longest / 1800).coerceAtLeast(1)
+                val options = BitmapFactory.Options().apply { inSampleSize = sample }
+                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+            }.getOrNull()
+        }?.asImageBitmap()
+    }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SceneHeading("Backdrop", "A lens needs detail, contrast and movement to reveal its optics")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -275,7 +312,10 @@ private fun BackdropScene(settings: LabSettings) {
             }
         }
         Box(Modifier.fillMaxWidth().height(310.dp).clip(RoundedCornerShape(26.dp))) {
-            TestBackdrop(Modifier.fillMaxSize(), backdrop)
+            TestBackdrop(Modifier.fillMaxSize(), backdrop, if (moving) phase else 0f)
+            importedImage?.let {
+                Image(bitmap = it, contentDescription = "Locally selected backdrop", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
             Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.Center) {
                 GlassSample("Backdrop", settings, Modifier.fillMaxWidth().height(118.dp), RoundedCornerShape(28.dp)) {
                     Text("Background sampling", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -286,19 +326,15 @@ private fun BackdropScene(settings: LabSettings) {
                 }
             }
         }
-        OutlinedButton(onClick = { moving = !moving }) { Text(if (moving) "Stop backdrop motion" else "Simulate moving backdrop") }
-        if (moving) {
-            var phase by remember { mutableFloatStateOf(0f) }
-            LaunchedEffect(moving) {
-                while (moving) {
-                    phase = (phase + 0.04f) % 1f
-                    delay(32)
-                }
-            }
-            Slider(value = phase, onValueChange = { phase = it }, valueRange = 0f..1f)
-            Text("Motion simulation active. Stop it when not testing.", style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { moving = !moving }) { Text(if (moving) "Stop motion" else "Animate backdrop") }
+            OutlinedButton(onClick = { imagePicker.launch("image/*") }) { Text("Choose local image") }
         }
-        Text("Local image importing is provided through the Android Photo Picker in a later app integration pass; no broad storage permission is requested.", style = MaterialTheme.typography.bodySmall)
+        if (imageUri != null) {
+            Text("Image selected locally. It is not uploaded or included in diagnostic reports.", style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = { imageUri = null }) { Text("Remove image") }
+        }
+        Text("The Android Photo Picker grants access only to the selected item; no broad storage permission is requested.", style = MaterialTheme.typography.bodySmall)
     }
 }
 
