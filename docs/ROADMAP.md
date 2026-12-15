@@ -57,3 +57,16 @@ Updated 16 November 2026 IST. Entries are **planned** unless checked and evidenc
 - [x] Add three local one-tap copy reports and third-party licence assets.
 - [ ] Compile, run tests and validate APK metadata/signature on GitHub Actions.
 - [ ] Publish and verify APK and SHA256 in GitHub Releases. No release is claimed until that gate passes.
+
+## Phase 4 release result — 15 December 2026
+
+- [x] Build and run app unit tests on GitHub Actions.
+- [x] Assemble release APK.
+- [x] Validate application ID com.batmancpu.liquidglasslab, version 1.0.0, zip alignment and APK signature.
+- [x] Generate SHA256 sidecar.
+- [x] Publish prerelease tag liquid-glass-playground-v1.0.0 and all APK/checksum/licence assets.
+- [x] Download APK and checksum from GitHub Release and verify checksum in CI.
+- [ ] Owner-side install and interaction/performance testing on OPPO Reno10 5G remains outstanding; CI success is not device verification.
+
+Release URL: https://github.com/Batmancpu/liquid/releases/tag/liquid-glass-playground-v1.0.0
+APK SHA256: f6f7a6af9d4e299de47660d8572683956334ec3076d9ac161e7ba10b8e780cbc

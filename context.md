@@ -70,3 +70,16 @@ No verified new APK from this session yet. Do not claim installation, OEM blur s
 
 - Run 49512395029 passed the pinned-source checkout and overlay, then Kotlin compilation exposed that Shayxo's sample activities reference R in namespace com.wexpa.liquidglass.sample.
 - The overlay now preserves that original resource namespace but uses independent applicationId com.batmancpu.liquidglasslab. No APK or release exists yet; next run verifies Kotlin compilation and tests.
+
+## Release checkpoint — 15 December 2026
+
+- First published playground: Liquid Glass Lab 1.0.0.
+- Source commit: b581f91dbc6bc73c8d033cd2d922cf3b71e2b8c1.
+- GitHub Actions run 49512992277 completed successfully. Unit tests, release assembly, package/application-ID validation, zip alignment, apksigner verification, artifact upload, release publication, release asset download and SHA256 sidecar verification all passed.
+- Release: https://github.com/Batmancpu/liquid/releases/tag/liquid-glass-playground-v1.0.0
+- APK asset: https://github.com/Batmancpu/liquid/releases/download/liquid-glass-playground-v1.0.0/LiquidGlassLab-v1.0.0.apk (10,432,450 bytes).
+- SHA256: f6f7a6af9d4e299de47660d8572683956334ec3076d9ac161e7ba10b8e780cbc
+- Checksum asset: https://github.com/Batmancpu/liquid/releases/download/liquid-glass-playground-v1.0.0/LiquidGlassLab-v1.0.0.apk.sha256
+- Installed package ID: com.batmancpu.liquidglasslab. Signing uses the CI runner's debug signing configuration, not a persistent keystore; updates from fresh CI runners may require reinstall.
+- Device verification: no owner-side installation/visual/performance test on OPPO Reno10 5G is claimed. CI proves build/tests/signature/package/release assets, not device runtime quality.
+- QWEA0 defaults report: source verified against pinned commit. Library constructor defaults are separate from ProfessionalDemoActivity initialisation; the main demo override is enableDynamicBackground=true plus its demo label and glassAppearanceListener. Do not include HeroShowcaseActivity presentation-only values as the normal launch defaults.

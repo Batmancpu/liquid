@@ -93,3 +93,16 @@ Every batch starts with its scope and base SHA, and ends with actual verificatio
 - Workflow run 49512395029 passed repository checkout, Java/Gradle setup, pinned Shayxo fetch and app overlay. Gradle configured and compiled Kotlin sources, but failed both debug/release compilation in the pinned upstream CalibrationActivity.kt because the app overlay changed the Android namespace from com.wexpa.liquidglass.sample and therefore generated R in a different package.
 - This is an integration namespace mismatch, not an engine or rendering error. Fix: preserve Shayxo's original namespace com.wexpa.liquidglass.sample (required by its sample sources) while keeping the new installed applicationId com.batmancpu.liquidglasslab. The launcher activity stays fully qualified. No APK was produced.
 - Next: rerun CI, address any subsequent application-specific compile or unit-test errors, then validate and publish.
+
+## 2026-12-15 IST — Playground release 1.0.0: verified success
+
+- Final source SHA: b581f91dbc6bc73c8d033cd2d922cf3b71e2b8c1 on main.
+- Workflow run: https://github.com/Batmancpu/liquid/actions/runs/49512992277 — completed success.
+- Verification steps passed: pinned Shayxo revision fetch, app overlay, :sample:testDebugUnitTest, :sample:assembleRelease, APK discovery, aapt package/version check, zipalign check, apksigner verification, SHA256 generation/check, artifact upload, GitHub Release publication, release asset download and downloaded checksum verification.
+- Release: https://github.com/Batmancpu/liquid/releases/tag/liquid-glass-playground-v1.0.0 (published prerelease).
+- APK: LiquidGlassLab-v1.0.0.apk, 10,432,450 bytes; package com.batmancpu.liquidglasslab; SHA256 f6f7a6af9d4e299de47660d8572683956334ec3076d9ac161e7ba10b8e780cbc.
+- Checksum: LiquidGlassLab-v1.0.0.apk.sha256; workflow downloaded the release asset and sha256sum --check passed.
+- Other release assets: QWEA0 MIT license, Shayxo Apache 2.0 license, Shayxo NOTICE and combined third-party notices.
+- Signing note: the release uses the CI runner's debug key. It is temporary and not guaranteed to be identical across fresh runners; a later fresh release may require uninstall/reinstall.
+- Device gate outstanding: APK is not claimed as installed or visually/performance verified on the owner's OPPO Reno10 5G. Owner should test scenes, Photo Picker, settings persistence and reports; CI cannot emulate the OEM runtime.
+- Defaults-report fidelity audit: pinned QWEA0 LiquidGlassView constructor defaults were checked. ProfessionalDemoActivity.createGlassView() for the normal playground initialises enableDynamicBackground=true and sets a demo label plus a glassAppearanceListener; it does not override the lens/blur values in that normal initialisation block. The separate HeroShowcaseActivity overrides are presentation-only and must not be conflated with the standard playground's initial values.
