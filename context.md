@@ -65,3 +65,8 @@ No verified new APK from this session yet. Do not claim installation, OEM blur s
 
 - First playground workflow run 49512016538 fetched the pinned Shayxo source and overlaid the app successfully, but failed during Kotlin DSL configuration because the pinned Gradle catalogue did not contain libs.junit. The compiler had not yet reached application Kotlin sources; no APK or Release was created.
 - Fix committed: JUnit dependency now uses explicit Maven coordinate; scroll-edge call uses Shayxo's exact ground parameter. Next workflow rerun will be the first Kotlin source compilation.
+
+## CI recovery — namespace adjustment (15 December 2026)
+
+- Run 49512395029 passed the pinned-source checkout and overlay, then Kotlin compilation exposed that Shayxo's sample activities reference R in namespace com.wexpa.liquidglass.sample.
+- The overlay now preserves that original resource namespace but uses independent applicationId com.batmancpu.liquidglasslab. No APK or release exists yet; next run verifies Kotlin compilation and tests.

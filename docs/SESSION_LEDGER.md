@@ -87,3 +87,9 @@ Every batch starts with its scope and base SHA, and ends with actual verificatio
 - Failed at Gradle script compilation before app Kotlin source compilation: Shayxo's pinned version catalogue has no `libs.junit` alias (unresolved reference in playground app build.gradle.kts). No APK was generated and no release step ran.
 - Fix: declare JUnit 4.13.2 explicitly in the isolated app build file. API review also found that pinned Shayxo's glassScrollEdge extension expects `ground`, not `background`; corrected that argument.
 - Next: rerun workflow and inspect first Kotlin compiler/test result.
+
+## 2026-12-15 IST — Playground CI attempt 2 and namespace recovery
+
+- Workflow run 49512395029 passed repository checkout, Java/Gradle setup, pinned Shayxo fetch and app overlay. Gradle configured and compiled Kotlin sources, but failed both debug/release compilation in the pinned upstream CalibrationActivity.kt because the app overlay changed the Android namespace from com.wexpa.liquidglass.sample and therefore generated R in a different package.
+- This is an integration namespace mismatch, not an engine or rendering error. Fix: preserve Shayxo's original namespace com.wexpa.liquidglass.sample (required by its sample sources) while keeping the new installed applicationId com.batmancpu.liquidglasslab. The launcher activity stays fully qualified. No APK was produced.
+- Next: rerun CI, address any subsequent application-specific compile or unit-test errors, then validate and publish.

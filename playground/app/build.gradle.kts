@@ -24,7 +24,7 @@ dependencies {
 }
 
 android {
-    namespace = "com.batmancpu.liquidglasslab"
+    namespace = "com.wexpa.liquidglass.sample"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
