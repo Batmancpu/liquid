@@ -1,31 +1,29 @@
-# Liquid Glass Lab 1.0.0 — Experimental
+# Liquid Glass Lab 1.1.0 — Interaction & polish update
 
-A standalone Android experimentation app built on Shayxo LiquidGlass, with the QWEA0 demonstration inventory and settings/defaults as a source reference.
+A refinement release focused on tactile interaction and presentation, built on the same pinned Shayxo renderer.
 
-## Included
+## What changed
 
-- Seven QWEA0-inspired scenes: Playground, Text, Backdrop, Overlays, Merge, Widgets and List.
-- QWEA0 Home and Control Center scenes are intentionally excluded.
-- Four additional labs: Advanced Components, Motion, Accessibility & Fallback, and Performance.
-- Shayxo's engine gallery and Material 3 glass showcase.
-- Live optical controls, named presets, local persistence, reset to Shayxo defaults and QWEA0 approximation.
-- Three one-tap local reports: QWEA0 defaults, live system report and complete report.
-- Local image selection through Android Photo Picker; no broad storage permission and no image upload.
+- Added four interaction feels: Calm, Rubbery, Jelly and Reduced motion.
+- Added a persisted elasticity-strength control.
+- Rubbery and Jelly use Shayxo's Pullable response: press growth, resisted pull, material stretch/squeeze and spring return.
+- Added a dedicated free-body drag capsule in Playground so the stronger follow-and-release behaviour can be felt directly.
+- Kept long list rows non-pullable so vertical scrolling does not compete with glass interaction.
+- Updated Settings panels to use the theme-aware Glass.Regular material and squircle corners.
+- Refined the app header and Playground instructions; touch-response controls are available without adding more screens.
+- Preserved the original seven scenes, four advanced labs, QWEA0 defaults export and three local reports.
 
-## Rendering and compatibility
+## Device-performance context
 
-Shayxo LiquidGlass is the only renderer in the app. QWEA0's Android View renderer is not included. QWEA0-specific controls with no equivalent in Shayxo are labelled unsupported or approximate in the compatibility report.
+The previous OPPO CPH2531 report showed 59.7 average derived Compose frame-clock FPS with a 16.77 ms p95 interval. This is a useful 60 Hz frame-clock baseline, not a GPU-presented FPS measurement. This release adds interaction feedback in the existing renderer; physical-device touch feel and frame pacing still need a retest.
 
-The Performance Lab reports Compose frame-clock intervals, not GPU-presented frame times. Shader capability detection is not proof of device-specific performance.
+## Compatibility and limitations
 
-## Privacy
+- The rubber response is Shayxo's public Pullable interaction API; it does not port QWEA0's Android View scale animator pixel-for-pixel.
+- The free-body mode is used only on the standalone demo capsule. Generic cards remain anchored; list rows do not pull; GlassEffectContainer members use the container's shared material and are not independently interactive.
+- Reduced motion disables elastic geometry.
+- No telemetry or network reporting is added.
 
-No analytics, network telemetry, account, typed-content capture or screenshot capture is implemented. Reports are generated locally and copied only after the user taps a copy action. Reports exclude serial numbers, advertising IDs, installed-app inventory, personal image contents and image URIs.
+## Installation and signing
 
-## Device testing
-
-This APK is a CI-built experimental release. It has not been verified on the owner's OPPO Reno10 5G. Please test installation, each scene, image selection, settings/preset persistence and report copying on the device. Report any failure with the Complete Report and a description of the steps that reproduced it.
-
-## Signing
-
-The APK uses the GitHub Actions runner's debug signing configuration. This certificate is temporary and may not match a later clean runner build; in-place updates between releases are not guaranteed.
+Application ID remains com.batmancpu.liquidglasslab and versionCode increases to 2. The CI build uses the runner debug key. If Android rejects an in-place update because its signing certificate differs from the installed v1.0.0 build, uninstall v1.0.0 before installing v1.1.0. Export any reports or presets you need before uninstalling; app-private settings may be cleared by uninstall.

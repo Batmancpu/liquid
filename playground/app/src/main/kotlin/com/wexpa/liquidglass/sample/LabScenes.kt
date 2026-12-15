@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import com.wexpa.liquidglass.Glass
 import com.wexpa.liquidglass.GlassEffectContainer
 import com.wexpa.liquidglass.GlassGallery
+import com.wexpa.liquidglass.GlassSquircleShape
 import com.wexpa.liquidglass.GlassInteraction
 import com.wexpa.liquidglass.GlassScrollEdges
 import com.wexpa.liquidglass.GlassStyle
@@ -182,11 +183,18 @@ private fun GlassSample(
     title: String,
     settings: LabSettings,
     modifier: Modifier = Modifier,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp),
+    shape: androidx.compose.ui.graphics.Shape = GlassSquircleShape(28.dp, 4f),
+    interactionEnabled: Boolean = true,
+    freeBody: Boolean = false,
+    onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
+    val glassModifier = modifier.glassEffect(
+        settings.glass(freeBody = freeBody, interactionEnabled = interactionEnabled),
+        shape
+    )
     Box(
-        modifier.glassEffect(settings.glass(), shape),
+        if (onClick == null) glassModifier else glassModifier.clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         content()
@@ -196,11 +204,12 @@ private fun GlassSample(
 @Composable
 private fun PlaygroundScene(settings: LabSettings, onSettings: (LabSettings) -> Unit) {
     var backdrop by remember { mutableIntStateOf(0) }
+    var freeBodyTaps by remember { mutableIntStateOf(0) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SceneHeading("Playground", "Live optical preview, QWEA0-style parameter testing")
+        SceneHeading("Playground", "Touch, hold, pull sideways and release to feel the material spring back")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Prism", "Ocean", "Sunset", "Aurora", "High contrast").forEachIndexed { index, label ->
                 FilterChip(selected = backdrop == index, onClick = { backdrop = index }, label = { Text(label) })
@@ -217,7 +226,7 @@ private fun PlaygroundScene(settings: LabSettings, onSettings: (LabSettings) -> 
                     "Interactive lens",
                     settings,
                     Modifier.fillMaxWidth().height(132.dp),
-                    RoundedCornerShape(34.dp)
+                    GlassSquircleShape(34.dp, 4f)
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Liquid Glass", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
@@ -234,7 +243,36 @@ private fun PlaygroundScene(settings: LabSettings, onSettings: (LabSettings) -> 
                         Text("Adjustable pill", color = Color.White, fontSize = 12.sp)
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                GlassSample(
+                    "Free-body drag test",
+                    settings,
+                    Modifier.width(190.dp).height(58.dp),
+                    RoundedCornerShape(50),
+                    freeBody = true,
+                    onClick = { freeBodyTaps++ }
+                ) {
+                    Text(
+                        if (freeBodyTaps == 0) "Drag this glass" else "Released · $freeBodyTaps",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
+        }
+        Text("Touch response", fontWeight = FontWeight.SemiBold)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Calm", "Rubbery", "Jelly").forEach { mode ->
+                FilterChip(
+                    selected = settings.interactionMode == mode,
+                    onClick = { onSettings(settings.copy(interactionMode = mode)) },
+                    label = { Text(mode) }
+                )
+            }
+        }
+        QuickSlider("Elasticity", settings.elasticity, 0f..1f) {
+            onSettings(settings.copy(elasticity = it))
         }
         Text("Quick adjustments", fontWeight = FontWeight.SemiBold)
         QuickSlider("Refraction depth", settings.refractionDepth, 0f..36f) { onSettings(settings.copy(refractionDepth = it)) }
@@ -478,7 +516,13 @@ private fun ListScene(settings: LabSettings) {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(rows) { row ->
-                GlassSample(row, settings, Modifier.fillMaxWidth().height(64.dp), RoundedCornerShape(18.dp)) {
+                GlassSample(
+                    row,
+                    settings,
+                    Modifier.fillMaxWidth().height(64.dp),
+                    RoundedCornerShape(18.dp),
+                    interactionEnabled = false
+                ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(row, color = Color.White, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.weight(1f))

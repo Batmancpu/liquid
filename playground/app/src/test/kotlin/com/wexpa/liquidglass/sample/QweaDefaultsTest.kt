@@ -1,6 +1,8 @@
 package com.wexpa.liquidglass.sample
 
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class QweaDefaultsTest {
@@ -12,6 +14,16 @@ class QweaDefaultsTest {
         assertTrue(report.contains("refractionHeight: 160 px"))
         assertTrue(report.contains("enableDynamicBackground (demo initialisation): true"))
         assertTrue(report.contains("HOME") && report.contains("CONTROL_CENTER"))
+    }
+
+    @Test
+    fun interactionModeAndElasticitySurviveSettingsRoundTrip() {
+        val original = LabSettings(interactionMode = "Jelly", elasticity = 0.63f)
+        val restored = LabSettings.decode(original.encode())
+        assertEquals("Jelly", restored.interactionMode)
+        assertEquals(0.63f, restored.elasticity, 0.0001f)
+        assertTrue(restored.interactionResponse().pull)
+        assertFalse(LabSettings(interactionMode = "Reduced motion").interactionResponse().pull)
     }
 
     @Test

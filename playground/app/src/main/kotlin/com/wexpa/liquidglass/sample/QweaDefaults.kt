@@ -81,7 +81,7 @@ object QweaDefaults {
     fun compatibilityReport(): String = """
         QWEA0 → SHAYXO COMPATIBILITY
         Native: Shayxo GlassStyle material variants, refraction depth/band, fine/wide blur, dispersion, specular, tint absorption, rim softness, corner/bevel powers, renderScale, reduceTransparency and increaseContrast.
-        Mapped: QWEA0 press interaction → Glass.interactive(); QWEA0 cornerRadius → Compose Shape; QWEA0 merge geometry → GlassEffectContainer; QWEA0 scroll-edge blur → glassScrollEdge.
+        Mapped/approximate: QWEA0 pressScale and touch elasticity → Glass.interactive(response = GlassInteraction.Pullable), adding press growth, resisted pull, material stretch/squeeze and spring return; the geometry is not pixel-identical to QWEA0's View transform. QWEA0 cornerRadius → Compose Shape; QWEA0 merge geometry → GlassEffectContainer; QWEA0 scroll-edge blur → glassScrollEdge.
         Approximate: QWEA0 refractionHeight/bevelWidth/falloff → Shayxo refractionDepth/refractionBand/GlassStyle profile; QWEA0 blurAmount/saturation/edge opacity → related Shayxo material parameters; adaptive tint → Shayxo material/appearance settings.
         Unsupported: QWEA0 SMART/BOX/IIR/NEON CPU blur selection; C++ vs Kotlin aberration backend; exact per-channel RGB aberration offsets; QWEA0 native backdrop-capture/debug switches; automatic gravity-sensor highlight unless supported by the pinned Shayxo public API.
         A compatibility label is not evidence of pixel-identical output. The app uses Shayxo for rendering and does not run QWEA0's View renderer.

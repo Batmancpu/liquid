@@ -81,23 +81,23 @@ jobs:
           BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
           echo "$BADGING"
           echo "$BADGING" | grep -q "package: name='com.batmancpu.liquidglasslab'"
-          echo "$BADGING" | grep -q "versionName='1.0.0'"
+          echo "$BADGING" | grep -q "versionName='1.1.0'"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
           mkdir -p "$GITHUB_WORKSPACE/out"
-          cp "$APK" "$GITHUB_WORKSPACE/out/LiquidGlassLab-v1.0.0.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/out/LiquidGlassLab-v1.1.0.apk"
           cp "$GITHUB_WORKSPACE/playground/THIRD_PARTY_NOTICES.txt" "$GITHUB_WORKSPACE/out/THIRD_PARTY_NOTICES.txt"
           cp "$GITHUB_WORKSPACE/playground/licenses/"*.txt "$GITHUB_WORKSPACE/out/"
           (
             cd "$GITHUB_WORKSPACE/out"
-            sha256sum LiquidGlassLab-v1.0.0.apk > LiquidGlassLab-v1.0.0.apk.sha256
-            sha256sum --check LiquidGlassLab-v1.0.0.apk.sha256
+            sha256sum LiquidGlassLab-v1.1.0.apk > LiquidGlassLab-v1.1.0.apk.sha256
+            sha256sum --check LiquidGlassLab-v1.1.0.apk.sha256
           )
 
       - name: Upload validated APK bundle as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LiquidGlassLab-v1.0.0-release-bundle
+          name: LiquidGlassLab-v1.1.0-release-bundle
           path: out/*
           if-no-files-found: error
           retention-days: 30
@@ -108,19 +108,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="liquid-glass-playground-v1.0.0"
+          TAG="liquid-glass-playground-v1.1.0"
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "Liquid Glass Lab 1.0.0 — experimental" --notes-file "$GITHUB_WORKSPACE/playground/RELEASE_NOTES.md"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "Liquid Glass Lab 1.1.0 — experimental" --notes-file "$GITHUB_WORKSPACE/playground/RELEASE_NOTES.md"
           fi
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "$GITHUB_WORKSPACE/out/LiquidGlassLab-v1.0.0.apk" "$GITHUB_WORKSPACE/out/LiquidGlassLab-v1.0.0.apk.sha256" "$GITHUB_WORKSPACE/out/THIRD_PARTY_NOTICES.txt" "$GITHUB_WORKSPACE/out/QWEA0-MIT-LICENSE.txt" "$GITHUB_WORKSPACE/out/SHAYXO-APACHE-2.0.txt" "$GITHUB_WORKSPACE/out/SHAYXO-NOTICE.txt"
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --title "Liquid Glass Lab 1.0.0 — experimental" --notes-file "$GITHUB_WORKSPACE/playground/RELEASE_NOTES.md"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/release-verification" --pattern "LiquidGlassLab-v1.0.0.apk" --pattern "LiquidGlassLab-v1.0.0.apk.sha256"
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "$GITHUB_WORKSPACE/out/LiquidGlassLab-v1.1.0.apk" "$GITHUB_WORKSPACE/out/LiquidGlassLab-v1.1.0.apk.sha256" "$GITHUB_WORKSPACE/out/THIRD_PARTY_NOTICES.txt" "$GITHUB_WORKSPACE/out/QWEA0-MIT-LICENSE.txt" "$GITHUB_WORKSPACE/out/SHAYXO-APACHE-2.0.txt" "$GITHUB_WORKSPACE/out/SHAYXO-NOTICE.txt"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --title "Liquid Glass Lab 1.1.0 — experimental" --notes-file "$GITHUB_WORKSPACE/playground/RELEASE_NOTES.md"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/release-verification" --pattern "LiquidGlassLab-v1.1.0.apk" --pattern "LiquidGlassLab-v1.1.0.apk.sha256"
           (
             cd "$RUNNER_TEMP/release-verification"
-            sha256sum --check LiquidGlassLab-v1.0.0.apk.sha256
-            test -s LiquidGlassLab-v1.0.0.apk
+            sha256sum --check LiquidGlassLab-v1.1.0.apk.sha256
+            test -s LiquidGlassLab-v1.1.0.apk
           )
           RELEASE_JSON="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft,isPrerelease)"
           echo "$RELEASE_JSON"
-          echo "$RELEASE_JSON" | grep -q "LiquidGlassLab-v1.0.0.apk"
-          echo "$RELEASE_JSON" | grep -q "LiquidGlassLab-v1.0.0.apk.sha256"
+          echo "$RELEASE_JSON" | grep -q "LiquidGlassLab-v1.1.0.apk"
+          echo "$RELEASE_JSON" | grep -q "LiquidGlassLab-v1.1.0.apk.sha256"

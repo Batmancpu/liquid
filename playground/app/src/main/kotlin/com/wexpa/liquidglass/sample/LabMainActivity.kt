@@ -62,6 +62,7 @@ import androidx.compose.foundation.lazy.items
 import com.wexpa.liquidglass.Glass
 import com.wexpa.liquidglass.GlassStyle
 import com.wexpa.liquidglass.GlassProfile
+import com.wexpa.liquidglass.GlassSquircleShape
 import com.wexpa.liquidglass.GlassTabBar
 import com.wexpa.liquidglass.LiquidGlassSupport
 import com.wexpa.liquidglass.LiquidGlassTheme
@@ -655,7 +656,7 @@ private fun SettingsScreen(settings: LabSettings, onSettings: (LabSettings) -> U
 fun SettingsCard(title: String, content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
-            .glassEffect(Glass(GlassStyle.Regular), RoundedCornerShape(24.dp))
+            .glassEffect(Glass.Regular, GlassSquircleShape(24.dp, 4f))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
