@@ -46,3 +46,14 @@ Updated 16 November 2026 IST. Entries are **planned** unless checked and evidenc
 - [ ] Add pinned-upstream build workflow, unit/UI checks, APK/signature/package validation and SHA256.
 - [ ] Publish APK and checksum in GitHub Releases; verify both download assets. This is the completion gate.
 - Explicit exclusions: do not add QWEA0 Home or Control Center; do not alter the existing IME or brrrBoard; do not claim real-device performance until the owner tests the APK on the OPPO Reno10 5G.
+
+## Phase 4 progress update — 15 December 2026
+
+- [x] Pin QWEA0 and Shayxo commits and document the compatibility boundary.
+- [x] Create isolated Compose app sources/configuration under playground/app/ (package com.batmancpu.liquidglasslab); preserve the existing keyboard.
+- [x] Implement seven QWEA0-inspired scenes; Home and Control Center are excluded.
+- [x] Add four advanced labs and Shayxo Material 3 showcase.
+- [x] Add Photo Picker backdrop import, settings/presets and defaults/compatibility reports.
+- [x] Add three local one-tap copy reports and third-party licence assets.
+- [ ] Compile, run tests and validate APK metadata/signature on GitHub Actions.
+- [ ] Publish and verify APK and SHA256 in GitHub Releases. No release is claimed until that gate passes.

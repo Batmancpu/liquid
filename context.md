@@ -51,3 +51,12 @@ No verified new APK from this session yet. Do not claim installation, OEM blur s
 - Release gate: build/test the new app from pinned Shayxo; verify APK package ID, version, metadata and signature; generate SHA256; publish APK and checksum in GitHub Releases; fetch the release and verify both assets. Temporary CI debug signing is not a stable key across independent runners, so do not promise in-place upgrade compatibility.
 - Current status: source audit and plan complete; implementation and release workflow not yet committed at this checkpoint. No APK is claimed.
 - Next: implement the isolated app sources in small commits, add release automation, and resolve CI errors until release assets are verified.
+
+## Live checkpoint — 15 December 2026, playground implementation
+
+- Latest source commit before release workflow: 995205d4d4a7ef0eaa6106ed9ff250286642803d.
+- The isolated Compose app exists under playground/app/ with application ID com.batmancpu.liquidglasslab. Existing android/ IME and React lab remain untouched.
+- Pinned build sources are in playground/UPSTREAMS.md. Shayxo main is the renderer; QWEA0 is a feature/defaults reference.
+- Source implementation is committed: seven QWEA0-inspired scenes (not Home or Control Center), four advanced labs, Shayxo Material 3 showcase, app settings/presets, QWEA0 compatibility/default report and three local copy reports. Backdrop selection uses Photo Picker.
+- Verification status: no Gradle compile/test has run yet. Do not describe the app as build-verified, installed or device-tested. No release APK exists at this checkpoint.
+- Next: commit the dedicated playground-release workflow, monitor CI, inspect build logs, fix errors in small commits, and continue until APK plus SHA256 are published and verified in GitHub Releases.

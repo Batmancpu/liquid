@@ -54,3 +54,28 @@ Every batch starts with its scope and base SHA, and ends with actual verificatio
 - QWEA0 inventory: source enumerates nine scene keys; retain seven and omit HOME and CONTROL_CENTER. Current LiquidGlassView.kt exposes lens, blur, dispersion, interaction, CPU/GPU, accessibility and debug controls. ProfessionalDemoActivity.createGlassView() initialises enableDynamicBackground=true and supplies a demo label; other constructor defaults remain source defaults in that method.
 - Shayxo API inspected: LiquidGlassTheme, Glass/GlassStyle, Modifier.glassEffect, GlassEffectContainer, glassEffectID, rememberGlassNamespace, GlassTabBar, GlassGallery, Modifier.glassScrollEdge and LiquidGlassSupport. Shayxo Compose library is the only renderer. Unsupported QWEA0-specific CPU algorithms and sensor behaviour must be called out, not fabricated.
 - No source files, branch refs or workflows changed in Batch 0. No build or APK claimed. Next batch creates the app shell and modules, followed by scene/settings/reporting implementation and release automation.
+
+## 2026-12-15 IST — Playground Batch 1: app foundation and settings
+
+- Start: 5bd5001961fe0ec4f0e69006ae55754518779044. Source and product specification were pinned in Batch 0.
+- Commits: ac56324753f412318540845d8938c2edf5d558b6 (Compose entry point, persistent settings/presets, QWEA0 defaults/report layer); dcabaed1a8f5ce8e6d3f400e6843b3b0a42f38c4 (separate Android app build config, launcher manifest, unit-test scaffold); 76a89d50bfa3156d065c466f8323cfe66de602cd (full activity class name in manifest and expanded Shayxo optical model controls).
+- New application ID: com.batmancpu.liquidglasslab. Source path playground/app/. Existing keyboard module and React lab were not modified.
+- Implemented: app navigation, state saving, local named presets, seven original scene routes, four advanced-lab routes, material/profile and optical settings, reset-to-Shayxo defaults, QWEA0 approximation, and three one-tap reports. Copy actions are explicit and local. Reports exclude unique device IDs, installed apps, image contents/URIs and typed content.
+- Verified against pinned QWEA0: enableDynamicBackground library default false, ProfessionalDemoActivity override true; aberrationUseBilinearInterpolation true; collectFrameStats true; GPU-blur preference true; debug API cap Int.MAX_VALUE; debug native backdrop false. Report differentiates library defaults and demo overrides.
+- Tests added: QweaDefaultsTest checks pinned source reference, high-value defaults and unsupported CPU implementation labels. No Gradle run has occurred yet; compile/test status is pending.
+
+## 2026-12-15 IST — Playground Batch 2: scenes and advanced labs
+
+- Commits: bd5780fe823239759c4375b20f9065e5d6c456a6 (seven QWEA0-inspired scenes plus four advanced labs); 4304a6b691630404a786b5de2c719e5880146d4d (shared settings-card access and report timestamp compatibility); 9545e4ffee575bf58f319700d5125bd6ea56669b (local Photo Picker and animated test backdrop); ddf26a5e0841934d5f01a6e93d4c1ce52bdd12af (Shayxo Material 3 showcase from pinned shared sample source).
+- Retained scenes: Playground, Text, Backdrop, Overlays, Merge, Widgets and List. Home and Control Center are not in the LabScene enum/navigation and no demo implementation is copied for them.
+- Advanced labs: Advanced Components includes the pinned Shayxo GlassGallery, GlassTabBar, GlassEffectContainer, squircle/custom geometry, namespace morphing and the actual MaterialShowcase from liquidglass-material3; Motion Lab includes interactive selector, tab bar and glass morph; Accessibility/Fallback Lab controls app-level reduceTransparency/contrast and reports Shayxo capabilities; Performance Lab measures a five-second Compose frame-clock interval sample and explicitly does not call it GPU-presented FPS.
+- Backdrop image input uses Android Photo Picker and a downsampled in-memory bitmap. No broad media/storage permission, network request or report inclusion of the image URI/content is implemented.
+- Settings expanded to cover Shayxo profile, index of refraction, fine share, bevel, Fresnel, edge/counter light, shadows, tint lift, legibility, mirror and held-lens parameters in addition to core controls.
+- Verification status: source is committed but still not compiled or tested; the next CI run is the first compile test.
+
+## 2026-12-15 IST — Playground Batch 3: distribution preparation
+
+- Commit: 995205d4d4a7ef0eaa6106ed9ff250286642803d.
+- Added complete QWEA0 MIT license, Shayxo Apache 2.0 license, Shayxo NOTICE, combined third-party notices and release notes under playground/.
+- Signing plan: release APK uses Gradle's debug signing on the CI runner. This is an experimental installable build; do not promise an identical signer across fresh workflow runners or seamless in-place upgrades.
+- No release workflow has yet run and no APK is claimed. Next: add the dedicated GitHub Actions workflow, build/test against the exact Shayxo commit, inspect compiler/build logs and publish/verify the APK and checksum.

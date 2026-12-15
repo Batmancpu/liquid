@@ -1,0 +1,126 @@
+name: Liquid Glass Playground Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "playground/**"
+      - ".github/workflows/playground-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: liquid-glass-playground-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build, test, sign and publish APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Fetch pinned Shayxo renderer source
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENGINE="$RUNNER_TEMP/liquidglass-engine"
+          mkdir -p "$ENGINE"
+          git -C "$ENGINE" init
+          git -C "$ENGINE" remote add origin https://github.com/shayann07/liquidglass.git
+          git -C "$ENGINE" fetch --depth=1 origin 9effb52bcb9d36e8048666b935f9d4ac46b99b47
+          git -C "$ENGINE" checkout --detach FETCH_HEAD
+          ACTUAL="$(git -C "$ENGINE" rev-parse HEAD)"
+          test "$ACTUAL" = "9effb52bcb9d36e8048666b935f9d4ac46b99b47"
+          echo "Pinned Shayxo revision: $ACTUAL"
+          echo "ENGINE=$ENGINE" >> "$GITHUB_ENV"
+
+      - name: Verify and overlay playground application
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "$GITHUB_WORKSPACE/playground/app/build.gradle.kts"
+          test -f "$GITHUB_WORKSPACE/playground/app/src/main/AndroidManifest.xml"
+          cp -a "$GITHUB_WORKSPACE/playground/app/." "$ENGINE/apps/sample/"
+          grep -q 'applicationId = "com.batmancpu.liquidglasslab"' "$ENGINE/apps/sample/build.gradle.kts"
+          grep -q 'com.wexpa.liquidglass.sample.LabMainActivity' "$ENGINE/apps/sample/src/main/AndroidManifest.xml"
+
+      - name: Build and run app unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$ENGINE"
+          ./gradlew --no-daemon --stacktrace :sample:testDebugUnitTest :sample:assembleRelease
+
+      - name: Validate APK, package identity and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find "$ENGINE/apps/sample/build/outputs/apk/release" -type f -name '*.apk' | sort | head -n 1)"
+          test -n "$APK"
+          SDK="$ANDROID_HOME"
+          test -n "$SDK"
+          BUILD_TOOLS="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$BUILD_TOOLS/aapt"
+          test -x "$BUILD_TOOLS/apksigner"
+          test -x "$BUILD_TOOLS/zipalign"
+          BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
+          echo "$BADGING"
+          echo "$BADGING" | grep -q "package: name='com.batmancpu.liquidglasslab'"
+          echo "$BADGING" | grep -q "versionName='1.0.0'"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp "$APK" "$GITHUB_WORKSPACE/out/LiquidGlassLab-v1.0.0.apk"
+          cp "$GITHUB_WORKSPACE/playground/THIRD_PARTY_NOTICES.txt" "$GITHUB_WORKSPACE/out/THIRD_PARTY_NOTICES.txt"
+          cp "$GITHUB_WORKSPACE/playground/licenses/"*.txt "$GITHUB_WORKSPACE/out/"
+          (
+            cd "$GITHUB_WORKSPACE/out"
+            sha256sum LiquidGlassLab-v1.0.0.apk > LiquidGlassLab-v1.0.0.apk.sha256
+            sha256sum --check LiquidGlassLab-v1.0.0.apk.sha256
+          )
+
+      - name: Upload validated APK bundle as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiquidGlassLab-v1.0.0-release-bundle
+          path: out/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create or update draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="liquid-glass-playground-v1.0.0"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "Liquid Glass Lab 1.0.0 — experimental" --notes-file "$GITHUB_WORKSPACE/playground/RELEASE_NOTES.md"
+          fi
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "$GITHUB_WORKSPACE/out/LiquidGlassLab-v1.0.0.apk" "$GITHUB_WORKSPACE/out/LiquidGlassLab-v1.0.0.apk.sha256" "$GITHUB_WORKSPACE/out/THIRD_PARTY_NOTICES.txt" "$GITHUB_WORKSPACE/out/QWEA0-MIT-LICENSE.txt" "$GITHUB_WORKSPACE/out/SHAYXO-APACHE-2.0.txt" "$GITHUB_WORKSPACE/out/SHAYXO-NOTICE.txt"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --title "Liquid Glass Lab 1.0.0 — experimental" --notes-file "$GITHUB_WORKSPACE/playground/RELEASE_NOTES.md"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/release-verification" --pattern "LiquidGlassLab-v1.0.0.apk" --pattern "LiquidGlassLab-v1.0.0.apk.sha256"
+          (
+            cd "$RUNNER_TEMP/release-verification"
+            sha256sum --check LiquidGlassLab-v1.0.0.apk.sha256
+            test -s LiquidGlassLab-v1.0.0.apk
+          )
+          RELEASE_JSON="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft,isPrerelease)"
+          echo "$RELEASE_JSON"
+          echo "$RELEASE_JSON" | grep -q "LiquidGlassLab-v1.0.0.apk"
+          echo "$RELEASE_JSON" | grep -q "LiquidGlassLab-v1.0.0.apk.sha256"
