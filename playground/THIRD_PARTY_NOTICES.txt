@@ -1,0 +1,28 @@
+LIQUID GLASS LAB — THIRD-PARTY NOTICES
+=======================================
+
+1. Shayxo LiquidGlass
+   Repository: https://github.com/shayann07/liquidglass
+   Pinned source: 9effb52bcb9d36e8048666b935f9d4ac46b99b47
+   License: Apache License 2.0
+   Copyright: Copyright 2026 Shayan
+   The app links the Shayxo Compose LiquidGlass and liquidglass-material3 modules.
+   The complete upstream NOTICE file is included as SHAYXO-NOTICE.txt.
+   The complete Apache License 2.0 text is included as SHAYXO-APACHE-2.0.txt.
+
+2. QWEA0 Liquid-Glass-Android
+   Repository: https://github.com/QWEA0/Liquid-Glass-Android
+   Pinned reference source: 09006632f03cd07eb5341a27b16175eee0fcd1ab
+   License: MIT
+   Copyright: Copyright (c) 2025-2026 pandadog
+   QWEA0 is used as the source reference for scene inventory, default values and compatibility mapping.
+   Its Android View renderer is not packaged or used by this app.
+   The complete MIT License text is included as QWEA0-MIT-LICENSE.txt.
+
+3. Other dependencies
+   The Shayxo build also uses AndroidX, Jetpack Compose, Material 3 and other dependencies
+   declared by its pinned Gradle version catalogue. Refer to each dependency's upstream
+   licence and notices. This report is not a replacement for those notices.
+
+The Liquid Glass Lab application is an independent experimental playground. It is not affiliated
+with Apple Inc. "Liquid Glass" is used descriptively for the material/design effect being explored.
